@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+      color-scheme: light;
+      --stit-deep-navy: #03224A;
+      --stit-blue: #005ACF;
+      --stit-gold: #D09420;
+      --stit-gold-light: #F1BD4A;
+      --stit-gold-deep: #B77A12;
+      --stit-paper: #F8F8F8;
+      --stit-silver: #D8D8E0;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 88% 2%, rgba(208,148,32,.055), transparent 27%),
+        linear-gradient(135deg, #F8F8FA 0%, #F1F2F5 55%, #FBFAF7 100%);
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    }
+    #root { min-height: 100vh; }
+    * { scrollbar-width: thin; scrollbar-color: #c8cbd3 transparent; }
+    ::selection { background: rgba(208,148,32,.24); color: #03224A; }
+    button, input, select, textarea { font: inherit; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+    /* BEM STIT brand palette: blue #005ACF, deep navy #03224A, warm gold, white and silver. */
+    .app-sidebar {
+      position: relative;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 100% 0%, rgba(241,189,74,.15), transparent 35%),
+        radial-gradient(ellipse at 0% 92%, rgba(0,90,207,.22), transparent 43%),
+        linear-gradient(148deg, #03224A 0%, #005ACF 100%) !important;
+      border-right-color: rgba(241,189,74,.2) !important;
+    }
+    .app-sidebar::after {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #A86C0B 0%, #F1BD4A 42%, #D09420 72%, #855609 100%);
+      pointer-events: none;
+    }
+    .app-sidebar > div { position: relative; z-index: 1; }
+    .app-sidebar nav button { letter-spacing: .005em; }
+    .app-sidebar nav button:not([class*="from-[#E5AC37]"]):hover {
+      background: linear-gradient(90deg, rgba(255,255,255,.11), rgba(255,255,255,.035)) !important;
+      box-shadow: inset 3px 0 0 rgba(241,189,74,.7);
+    }
+    .app-mobile-header {
+      background:
+        radial-gradient(ellipse at 100% 0%, rgba(241,189,74,.17), transparent 38%),
+        linear-gradient(115deg, #03224A 0%, #005ACF 100%) !important;
+      border-bottom: 1px solid rgba(241,189,74,.27);
+    }
+    .app-mobile-header::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, #F1BD4A, transparent);
+      pointer-events: none;
+    }
+    .app-topbar {
+      background: linear-gradient(100deg, rgba(255,255,255,.99) 0%, rgba(250,250,248,.99) 100%) !important;
+      border-bottom-color: rgba(160,166,178,.25) !important;
+      box-shadow: 0 5px 22px rgba(3,34,74,.055) !important;
+      position: relative;
+    }
+    .app-topbar::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+      background: linear-gradient(90deg, #03224A 0%, #005ACF 38%, #D09420 72%, rgba(208,148,32,0) 100%);
+      opacity: .82;
+    }
+    .app-main { background: linear-gradient(145deg, #F8F9FB 0%, #F0F1F4 58%, #FBFAF7 100%) !important; }
+    .stit-navy-gradient {
+      background:
+        radial-gradient(ellipse at 100% 0%, rgba(241,189,74,.16), transparent 38%),
+        linear-gradient(132deg, #03224A 0%, #005ACF 100%) !important;
+      border: 1px solid rgba(0,90,207,.55);
+      box-shadow: 0 14px 34px rgba(3,34,74,.17);
+    }
+    main .bg-white.border.rounded-2xl,
+    main .bg-white.rounded-2xl.border,
+    main .bg-white.rounded-\[22px\].border {
+      border-color: rgba(200,203,213,.82) !important;
+      box-shadow: 0 8px 26px rgba(0,40,88,.045);
+    }
+    main button { transition: transform .18s ease, box-shadow .18s ease, filter .18s ease, background-color .18s ease; }
+    main button:active { transform: translateY(1px); }
+    @media (prefers-reduced-motion: reduce) { main button { transition: none !important; } }
+
+    /* Kop dokumen tetap konsisten di layar pratinjau dan hasil cetak. */
+    .print-kop { display: grid; grid-template-columns: 76px minmax(0, 1fr) 76px; align-items: center; gap: 10px; }
+    .print-kop-logo { display: block; width: 72px; height: 72px; object-fit: contain; }

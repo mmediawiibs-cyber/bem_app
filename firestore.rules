@@ -1,0 +1,80 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isSuperAdmin() { return hasProfile() && profile().isSuperAdmin == true; }
+    function hasAdminModuleRole() { return isSuperAdmin() || (hasProfile() && profile().role == 'super_admin'); }
+    function isLeader() { return hasAdminModuleRole() || (hasProfile() && profile().role == 'ketua_bem'); }
+    function isTreasurer() { return hasAdminModuleRole() || (hasProfile() && profile().jabatan == 'Bendahara'); }
+    function isKadiv() { return hasProfile() && profile().role == 'kadiv'; }
+    function ownsProker(prokerId) {
+      return isKadiv()
+        && exists(/databases/$(database)/documents/proker/$(prokerId))
+        && get(/databases/$(database)/documents/proker/$(prokerId)).data.unitId == profile().unitId;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || hasAdminModuleRole() || isLeader());
+      allow create, update, delete: if isSuperAdmin();
+    }
+    match /members/{memberId} {
+      allow read: if hasProfile();
+      allow create, update, delete: if hasAdminModuleRole() || isLeader();
+    }
+    match /units/{unitId} {
+      allow read: if hasProfile();
+      allow create, update, delete: if hasAdminModuleRole() || isLeader();
+    }
+    match /proker/{prokerId} {
+      allow read: if hasProfile();
+      allow create: if hasAdminModuleRole() || isLeader() || (isKadiv() && request.resource.data.unitId == profile().unitId);
+      allow update: if hasAdminModuleRole() || isLeader() || (isKadiv() && resource.data.unitId == profile().unitId && request.resource.data.unitId == profile().unitId);
+      allow delete: if isSuperAdmin() || isLeader();
+    }
+    match /fund_requests/{documentId} {
+      allow read: if hasProfile();
+      allow create: if hasAdminModuleRole() || isLeader() || (isKadiv() && request.resource.data.unitId == profile().unitId);
+      allow update: if hasAdminModuleRole() || isLeader() || isTreasurer();
+      allow delete: if isSuperAdmin();
+    }
+    match /kas_bem/{documentId} {
+      allow read: if hasProfile();
+      allow create, update: if isTreasurer();
+      allow delete: if isSuperAdmin();
+    }
+    match /program_funds/{documentId} {
+      allow read: if hasProfile();
+      allow create, update: if isTreasurer();
+      allow delete: if isSuperAdmin();
+    }
+    match /program_expenses/{documentId} {
+      allow read: if hasProfile();
+      allow create: if isTreasurer() || (isKadiv() && ownsProker(request.resource.data.prokerId));
+      allow update: if isTreasurer() || (isKadiv() && ownsProker(resource.data.prokerId) && resource.data.status == 'menunggu_validasi');
+      allow delete: if isSuperAdmin();
+    }
+    match /program_advances/{documentId} {
+      allow read: if hasProfile();
+      allow create, update: if isTreasurer();
+      allow delete: if isSuperAdmin();
+    }
+    match /meetings/{documentId} {
+      allow read: if hasProfile();
+      allow create, update: if hasAdminModuleRole() || isLeader() || isKadiv();
+      allow delete: if isSuperAdmin() || isLeader();
+    }
+    match /assets/{documentId} {
+      allow read: if hasProfile();
+      allow create, update: if isTreasurer() || isLeader();
+      allow delete: if isSuperAdmin();
+    }
+    match /activity_logs/{documentId} {
+      allow read: if isSuperAdmin() || isLeader();
+      allow create: if hasProfile();
+      allow update, delete: if isSuperAdmin();
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
